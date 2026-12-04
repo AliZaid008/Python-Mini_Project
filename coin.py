@@ -7,5 +7,4 @@ class Coin(arcade.Sprite):
         self.center_y = y
 
     def update(self, delta_time: float = 1/60):
-        # Optional: Add a small floating animation here
         pass

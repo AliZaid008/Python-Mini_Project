@@ -17,7 +17,7 @@ class GameState:
     def next_level(self):
         self.level += 1
         if self.level > 5:
-            # We can set a victory flag here if we want
+            # Finished the last level
             pass
 
     def reset(self):

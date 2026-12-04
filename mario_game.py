@@ -142,16 +142,16 @@ class Mario_Game(arcade.Window):
                 self.setup()
 
     def on_update(self, delta_time):
-        # 1. Check if we should even be running the rest
+        # Nothing moves while the game is over
         if self.game_state.game_over or self.game_state.level > 5:
             return
 
-        # 2. Normal Game Logic
+        # Update the player, enemies and coins
         prev_bottom = self.player.bottom
         self.player.update()
         self.check_coin_collisions()
 
-        # 3. Void check after update so a falling player can be detected
+        # Fell off the level: lose a life
         if self.player.center_y < 0:
             print(f"DEBUG: Mario is at Y={self.player.center_y}. RESETTING NOW.")
             lost_score = self.coins_collected_this_level * 10
@@ -167,7 +167,7 @@ class Mario_Game(arcade.Window):
         self.enemy_list.update()
         self.check_collisions(prev_bottom)
         
-        # CAMERA LOCK
+        # Camera follows the player horizontally
         cx = self.player.center_x
         if cx < SCREEN_WIDTH / 2: cx = SCREEN_WIDTH / 2
         self.camera.position = (cx, SCREEN_HEIGHT / 2)
@@ -178,7 +178,7 @@ class Mario_Game(arcade.Window):
             self.setup()
             return
 
-        # JUMP BUG SHIELD: Aggressive grounding
+        # Snap to the platform when landing, so jumps register reliably
         hits = arcade.check_for_collision_with_list(self.player, self.platforms)
         if hits and self.player.change_y <= 0:
             valid_hits = [hit for hit in hits if prev_bottom >= hit.top - 5]
@@ -196,7 +196,7 @@ class Mario_Game(arcade.Window):
             self.player.bottom += 10
             self.player.is_on_ground = True if (is_grounded and self.player.change_y <= 0) else False
 
-        # ENEMY COLLISION
+        # Enemy collision
         if arcade.check_for_collision_with_list(self.player, self.enemy_list):
             print("MARIO HIT AN ENEMY!")
             lost_score = self.coins_collected_this_level * 10
